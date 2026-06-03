@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Evolution Translator — Эволюция языков программирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a0c0ff, #60a0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #8b9dc3;
+            font-size: 1.1rem;
+        }
+
+        .author-info {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #6a7aa0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: #0f132e;
+            border: 1px solid #4a6fa5;
+            color: #c0d0ff;
+            padding: 0.7rem 1.8rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #3b6eff;
+            color: white;
+            border-color: #3b6eff;
+        }
+
+        .nav-btn:hover {
+            background: #2a4fcc;
+            color: white;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .card {
+            background: rgba(20, 25, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            background: #0f132e;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #2a2f4e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #a0c0ff;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        select, textarea {
+            background: #1a1f3a;
+            color: white;
+            border: 1px solid #4a6fa5;
+            border-radius: 1rem;
+            padding: 0.7rem;
+            font-size: 0.9rem;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background: #3b6eff;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5a85ff;
+            transform: scale(1.02);
+        }
+
+        .machine-code-output {
+            background: #01040e;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid #3b6eff;
+            max-height: 350px;
+            overflow: auto;
+        }
+
+        .machine-code-output pre {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+            color: #a0f0a0;
+        }
+
+        .error-output {
+            background: #2a0a0a;
+            border: 1px solid #ff4444;
+        }
+
+        .error-output pre {
+            color: #ff8888;
+        }
+
+        .template-info {
+            background: #0f132e;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            border-left: 3px solid #60a0ff;
+        }
+
+        .template-info pre {
+            margin-top: 5px;
+            background: #0a0e1a;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: #8b9dc3;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        pre {
+            background: #01040e;
+            padding: 1rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #d4d4dc;
+            white-space: pre-wrap;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .timeline-card {
+            background: #0f132e;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            border-left: 3px solid #60a0ff;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #5a6e8a;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔄 Code Evolution Translator</h1>
+        <p class="subtitle">От машинных кодов до современных языков: один алгоритм — разная эпоха</p>
+        <div class="author-info">
+            📚 Индивидуальный проект | Стрижков Назар Алексеевич, 10 класс «Г» | Научный руководитель: Ашакина Галина Сергеевна | Пенза, 2025
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="nav-btn active" data-page="main">📖 Главная страница</button>
+        <button class="nav-btn" data-page="translator">🛠️ Опробовать перевод → в машинный код</button>
+    </div>
+
+    <!-- ГЛАВНАЯ СТРАНИЦА -->
+    <div id="main-page" class="page active-page">
+        <div class="card">
+            <div class="card-header">🧬 Исторический транслятор (просмотр эволюции кода)</div>
+            <div class="card-body">
+                <select id="languageSelect">
+                    <option value="machine">🔘 Машинный код / Ассемблер (1940-50)</option>
+                    <option value="fortran">📟 Fortran (1957)</option>
+                    <option value="c">⚙️ C (1972)</option>
+                    <option value="python">🐍 Python (1991)</option>
+                    <option value="go">🚀 Go (2009)</option>
+                    <option value="rust">🦀 Rust (2015)</option>
+                </select>
+                <pre id="codeBlock">Выберите язык...</pre>
+                <div id="descriptionBlock" class="label" style="margin-top: 0.5rem;">📖 Описание появится здесь</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">📜 История развития языков программирования</div>
+            <div class="card-body">
+                <div class="timeline-grid">
+                    <div class="timeline-card"><h3>1890 — Перфокарты Холлерита</h3><p>Автоматизация обработки данных.</p></div>
+                    <div class="timeline-card"><h3>1936 — Машина Тьюринга</h3><p>Теоретическая основа вычислений.</p></div>
+                    <div class="timeline-card"><h3>1945 — ENIAC</h3><p>Первая электронная вычислительная машина.</p></div>
+                    <div class="timeline-card"><h3>1948 — EDSAC</h3><p>Компьютер с сохраняемой программой.</p></div>
+                    <div class="timeline-card"><h3>1954 — Fortran</h3><p>Первый высокоуровневый язык.</p></div>
+                    <div class="timeline-card"><h3>1972 — C</h3><p>Системное программирование, основа UNIX.</p></div>
+                    <div class="timeline-card"><h3>1980-е — C++</h3><p>Объектно-ориентированное программирование.</p></div>
+                    <div class="timeline-card"><h3>1991 — Python</h3><p>Простота и читаемость.</p></div>
+                    <div class="timeline-card"><h3>2009 — Go</h3><p>Конкурентность от Google.</p></div>
+                    <div class="timeline-card"><h3>2015 — Rust</h3><p>Безопасность памяти.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- СТРАНИЦА ПЕРЕВОДА -->
+    <div id="translator-page" class="page">
+        <div class="card">
+            <div class="card-header">🛠️ Опробовать перевод → в машинный код</div>
+            <div class="card-body">
+                <p style="margin-bottom: 1rem; color: #b8c7ff;">✨ Выберите язык и напишите код ТОЧНО по шаблону.</p>
+                
+                <label class="label">1. Выберите язык:</label>
+                <select id="userLangSelect">
+                    <option value="python">🐍 Python</option>
+                    <option value="c">⚙️ C</option>
+                    <option value="go">🚀 Go</option>
+                    <option value="rust">🦀 Rust</option>
+                </select>
+
+                <div id="templateInfo" class="template-info">
+                    📋 <strong>Шаблон для Python:</strong>
+                    <pre>a = 5
+b = 3
+c = a + b
+print(c)</pre>
+                </div>
+
+                <label class="label" style="margin-top: 1rem;">2. Напишите код (строго по шаблону):</label>
+                <textarea id="userCodeInput" placeholder='Скопируйте шаблон выше и вставьте сюда...'></textarea>
+
+                <button id="translateBtn">🔄 Перевести в машинный код</button>
+
+                <label class="label" style="margin-top: 1rem;">3. Машинный код (ассемблер):</label>
+                <div id="machineCodeOutput" class="machine-code-output">
+                    ⚙️ Нажмите «Перевести»
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Проект по эволюции языков программирования | Перевод в машинный код только по шаблону</p>
+    </footer>
+</div>
+
+<script>
+    // ========== ДАННЫЕ ДЛЯ ИСТОРИЧЕСКОГО ТРАНСЛЯТОРА ==========
+    const codeData = {
+        machine: {
+            name: "Машинный код / Ассемблер (x86)",
+            code: `; Ассемблер x86 (MASM) - сложение 5 и 3
+.MODEL SMALL
+.STACK 100h
+.DATA
+    a DB 5
+    b DB 3
+    sum DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    MOV AL, a
+    ADD AL, b
+    MOV sum, AL
+    
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN`,
+            description: "🔹 Ассемблер — низкоуровневый язык, где каждая команда соответствует машинной инструкции процессора."
+        },
+        fortran: {
+            name: "Fortran 90 (1957)",
+            code: `! Fortran 90 программа сложения двух чисел
+PROGRAM SumExample
+    IMPLICIT NONE
+    INTEGER :: a = 5
+    INTEGER :: b = 3
+    INTEGER :: sum
+    
+    sum = a + b
+    
+    PRINT *, "Sum = ", sum
+END PROGRAM SumExample`,
+            description: "🔹 Fortran — первый высокоуровневый язык. Используется в научных расчётах до сих пор."
+        },
+        c: {
+            name: "C99 (1972)",
+            code: `#include <stdio.h>
+
+int main() {
+    int a = 5;
+    int b = 3;
+    int sum = a + b;
+    
+    printf("%d + %d = %d\\n", a, b, sum);
+    return 0;
+}`,
+            description: "🔹 C — мощный язык системного программирования. Основа UNIX и многих современных языков."
+        },
+        python: {
+            name: "Python 3 (1991)",
+            code: `# Python 3 программа сложения двух чисел
+a = 5
+b = 3
+c = a + b
+print(f"{a} + {b} = {c}")`,
+            description: "🔹 Python — интерпретируемый язык с простым синтаксисом. Лидер в области AI и Data Science."
+        },
+        go: {
+            name: "Go 1.x (2009)",
+            code: `package main
+
+import "fmt"
+
+func main() {
+    a := 5
+    b := 3
+    sum := a + b
+    
+    fmt.Printf("%d + %d = %d\\n", a, b, sum)
+}`,
+            description: "🔹 Go — компилируемый язык от Google. Простой синтаксис, встроенная конкурентность (горутины)."
+        },
+        rust: {
+            name: "Rust 2021 (2015)",
+            code: `fn main() {
+    let a: i32 = 5;
+    let b: i32 = 3;
+    let sum = a + b;
+    
+    println!("{} + {} = {}", a, b, sum);
+}`,
+            description: "🔹 Rust — системный язык с безопасной работой с памятью. Не требует сборщика мусора."
+        }
+    };
+
+    // Исторический транслятор
+    const selectEl = document.getElementById('languageSelect');
+    const codeBlock = document.getElementById('codeBlock');
+    const descBlock = document.getElementById('descriptionBlock');
+
+    function updateCode(langKey) {
+        const data = codeData[langKey];
+        if (data) {
+            codeBlock.textContent = data.code;
+            descBlock.innerHTML = `<strong>📖 ${data.name}</strong><br>${data.description}`;
+        }
+    }
+    if (selectEl) updateCode('machine');
+    if (selectEl) {
+        selectEl.addEventListener('change', (e) => updateCode(e.target.value));
+    }
+
+    // ========== ШАБЛОНЫ ДЛЯ ПЕРЕВОДА ==========
+    const templates = {
+        python: {
+            template: "a = 5\nb = 3\nc = a + b\nprint(c)",
+            validate: (code) => {
+                const expected = "a = 5\nb = 3\nc = a + b\nprint(c)";
+                return code.trim().replace(/\r/g, '') === expected.trim().replace(/\r/g, '');
+            },
+            getMachineCode: () => {
+                return `; Python -> байт-код (CPVM)
+  LOAD_CONST    1 (5)
+  STORE_FAST    0 (a)
+  LOAD_CONST    2 (3)
+  STORE_FAST    1 (b)
+  LOAD_FAST     0 (a)
+  LOAD_FAST     1 (b)
+  BINARY_ADD
+  STORE_FAST    2 (c)
+  LOAD_FAST     2 (c)
+  PRINT_ITEM
+  PRINT_NEWLINE
+  LOAD_CONST    0 (None)
+  RETURN_VALUE`;
+            }
+        },
+        c: {
+            template: "#include <stdio.h>\n\nint main() {\n    int a = 5;\n    int b = 3;\n    int sum = a + b;\n    printf(\"%d\", sum);\n    return 0;\n}",
+            validate: (code) => {
+                const expected = "#include <stdio.h>\n\nint main() {\n    int a = 5;\n    int b = 3;\n    int sum = a + b;\n    printf(\"%d\", sum);\n    return 0;\n}";
+                return code.trim().replace(/\r/g, '') === expected.trim().replace(/\r/g, '');
+            },
+            getMachineCode: () => {
+                return `; GCC x86-64 (AT&T синтаксис)
+main:
+    pushq   %rbp
+    movq    %rsp, %rbp
+    subq    $16, %rsp
+    movl    $5, -4(%rbp)
+    movl    $3, -8(%rbp)
+    movl    -4(%rbp), %eax
+    addl    -8(%rbp), %eax
+    movl    %eax, -12(%rbp)
+    movl    -12(%rbp), %esi
+    movl    $.LC0, %edi
+    movl    $0, %eax
+    call    printf
+    movl    $0, %eax
+    leave
+    ret`;
+            }
+        },
+        go: {
+            template: "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := 5\n    b := 3\n    sum := a + b\n    fmt.Println(sum)\n}",
+            validate: (code) => {
+                const expected = "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := 5\n    b := 3\n    sum := a + b\n    fmt.Println(sum)\n}";
+                return code.trim().replace(/\r/g, '') === expected.trim().replace(/\r/g, '');
+            },
+            getMachineCode: () => {
+                return `; Go gc компилятор (x86-64)
+main.main:
+    TEXT main.main(SB), NOSPLIT, $32-0
+    MOVQ    $5, AX
+    MOVQ    $3, BX
+    ADDQ    AX, BX
+    MOVQ    BX, main.sum-8(SP)
+    MOVQ    BX, (SP)
+    CALL    fmt.Println(SB)
+    RET`;
+            }
+        },
+        rust: {
+            template: "fn main() {\n    let a: i32 = 5;\n    let b: i32 = 3;\n    let sum = a + b;\n    println!(\"{}\", sum);\n}",
+            validate: (code) => {
+                const expected = "fn main() {\n    let a: i32 = 5;\n    let b: i32 = 3;\n    let sum = a + b;\n    println!(\"{}\", sum);\n}";
+                return code.trim().replace(/\r/g, '') === expected.trim().replace(/\r/g, '');
+            },
+            getMachineCode: () => {
+                return `; Rust (LLVM, x86-64)
+example::main:
+    sub     rsp, 24
+    mov     dword ptr [rsp + 12], 5
+    mov     dword ptr [rsp + 8], 3
+    mov     eax, dword ptr [rsp + 12]
+    add     eax, dword ptr [rsp + 8]
+    mov     dword ptr [rsp + 4], eax
+    mov     dword ptr [rsp], eax
+    lea     rdi, [rip + .L__unnamed_1]
+    lea     rsi, [rsp]
+    call    qword ptr [rip + std::io::stdio::_print@GOTPCREL]
+    add     rsp, 24
+    ret`;
+            }
+        }
+    };
+
+    // Элементы страницы перевода
+    const userLangSelect = document.getElementById('userLangSelect');
+    const templateInfo = document.getElementById('templateInfo');
+    const userCodeInput = document.getElementById('userCodeInput');
+    const translateBtn = document.getElementById('translateBtn');
+    const machineCodeOutput = document.getElementById('machineCodeOutput');
+
+    function resetTranslator() {
+        userCodeInput.value = '';
+        machineCodeOutput.innerHTML = '⚙️ Нажмите «Перевести»';
+        machineCodeOutput.classList.remove('error-output');
+    }
+
+    function updateTemplateDisplay() {
+        const lang = userLangSelect.value;
+        const templateData = templates[lang];
+        if (templateData) {
+            templateInfo.innerHTML = `📋 <strong>Шаблон для ${lang.toUpperCase()}:</strong><pre>${escapeHtml(templateData.template)}</pre>`;
+        }
+        resetTranslator();
+    }
+
+    function translateCode() {
+        const lang = userLangSelect.value;
+        const userCode = userCodeInput.value;
+        const templateData = templates[lang];
+        
+        if (!templateData) {
+            machineCodeOutput.innerHTML = `<pre style="color:#ff8888;">❌ Ошибка: шаблон не найден</pre>`;
+            machineCodeOutput.classList.add('error-output');
+            return;
+        }
+        
+        const isValid = templateData.validate(userCode);
+        
+        if (!isValid) {
+            machineCodeOutput.innerHTML = `<pre style="color:#ff8888;">❌ Ошибка: код не соответствует шаблону
+
+Правильный шаблон:
+${escapeHtml(templateData.template)}</pre>`;
+            machineCodeOutput.classList.add('error-output');
+            return;
+        }
+        
+        const machineCode = templateData.getMachineCode();
+        machineCodeOutput.innerHTML = `<pre>${escapeHtml(machineCode)}</pre>`;
+        machineCodeOutput.classList.remove('error-output');
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    if (userLangSelect) {
+        userLangSelect.addEventListener('change', updateTemplateDisplay);
+        updateTemplateDisplay();
+    }
+    
+    if (translateBtn) {
+        translateBtn.addEventListener('click', translateCode);
+    }
+
+    // Переключение страниц
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = {
+        main: document.getElementById('main-page'),
+        translator: document.getElementById('translator-page')
+    };
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pageId = btn.getAttribute('data-page');
+            navBtns.forEach(b => b.classList.remove('active'));
+            Object.values(pages).forEach(page => {
+                if (page) page.classList.remove('active-page');
+            });
+            btn.classList.add('active');
+            if (pageId === 'main') {
+                pages.main.classList.add('active-page');
+            } else if (pageId === 'translator') {
+                pages.translator.classList.add('active-page');
+                resetTranslator();
+            }
+        });
+    });
+</script>
+</body>
+</html>

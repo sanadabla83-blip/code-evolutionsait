@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Evolution Translator — Эволюция языков программирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a0c0ff, #60a0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: #8b9dc3;
+            font-size: 1.1rem;
+        }
+        .translator-card {
+            background: rgba(20, 25, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .toolbar {
+            background: #0f132e;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #2a2f4e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        select {
+            background: #1a1f3a;
+            color: white;
+            border: 1px solid #4a6fa5;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        select:hover {
+            background: #252b50;
+        }
+        .badge {
+            background: #2a3a6a;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            color: #bbd4ff;
+        }
+        .code-container {
+            padding: 1.5rem;
+            background: #0a0e1a;
+        }
+        pre {
+            background: #01040e;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #d4d4dc;
+            border: 1px solid #2a2f4e;
+        }
+        .description {
+            background: #0f132e;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #2a2f4e;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #b8c7ff;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #5a6e8a;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #88aaff;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔄 Code Evolution Translator</h1>
+        <p class="subtitle">От машинных кодов до современных языков: один алгоритм — разная эпоха</p>
+        <p style="font-size: 0.9rem; margin-top: 0.5rem;">✨ Сложение двух чисел — эволюция синтаксиса и абстракций</p>
+    </header>
+
+    <div class="translator-card">
+        <div class="toolbar">
+            <div class="badge">🧬 Исторический транслятор</div>
+            <select id="languageSelect">
+                <option value="machine">🔘 Машинный код / Ассемблер (1940-50)</option>
+                <option value="fortran">📟 Fortran (1957) — первый высокоуровневый</option>
+                <option value="c">⚙️ C (1972) — системный стандарт</option>
+                <option value="python">🐍 Python (1991) — простота и мощь</option>
+                <option value="go">🚀 Go (2009) — конкурентность и производительность</option>
+                <option value="rust">🦀 Rust (2015) — безопасность памяти</option>
+            </select>
+        </div>
+        <div class="code-container">
+            <pre id="codeBlock"><span class="loading">⏳ Загрузка примера...</span></pre>
+        </div>
+        <div class="description" id="descriptionBlock">
+            ✨ Выберите язык из списка, чтобы увидеть реализацию сложения двух чисел на разных этапах эволюции.
+        </div>
+    </div>
+    <footer>
+        📚 Проект "Эволюция языков программирования от машинных кодов до современных (Python, Go, Rust)"<br>
+        Стрижков Назар, 10 класс, 2026 · Визуализация эволюции синтаксиса
+    </footer>
+</div>
+
+<script>
+    // Сопоставление select option с ключами словаря из Python (данные встроены также на клиент для скорости)
+    const codeData = {
+        machine: {
+            name: "Машинный код / Ассемблер (x86)",
+            code: `; Ассемблер x86 (MASM/TASM)
+; Задача: сложить 5 и 3
+; Эволюция: низкоуровневое управление регистрами
+
+.MODEL SMALL
+.STACK 100h
+.DATA
+    a DB 5
+    b DB 3
+    sum DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    MOV AL, a    ; AL = 5
+    ADD AL, b    ; AL = 5 + 3 = 8
+    MOV sum, AL  ; сохраняем результат
+    
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN`,
+            description: "🔹 Машинный код и ассемблер — прямой доступ к регистрам и памяти. Каждая команда соответствует машинной инструкции. Крайне низкая абстракция, но максимум контроля."
+        },
+        fortran: {
+            name: "Fortran (1957)",
+            code: `! Fortran 77/90 — первый высокоуровневый язык
+! Программа сложения двух целых чисел
+PROGRAM SumExample
+    IMPLICIT NONE
+    INTEGER :: a, b, result
+    
+    a = 5
+    b = 3
+    result = a + b
+    
+    PRINT *, "Sum = ", result
+END PROGRAM SumExample`,
+            description: "🔹 Fortran произвёл революцию: инженеры могли писать формулы естественно. Компилируемый, быстрый, используется в научных расчётах до сих пор."
+        },
+        c: {
+            name: "C (1972)",
+            code: `// Язык C — фундамент UNIX, эффективный и мощный
+#include <stdio.h>
+
+int main() {
+    int a = 5;
+    int b = 3;
+    int sum = a + b;
+    
+    printf("%d + %d = %d\\n", a, b, sum);
+    return 0;
+}`,
+            description: "🔹 C дал программистам гибкость ассемблера с читаемостью высокого уровня. Компиляция в машинный код, ручное управление памятью — стандарт системного программирования."
+        },
+        python: {
+            name: "Python (1991)",
+            code: `# Python: интерпретируемый, динамический
+# Идеален для быстрой разработки, ИИ, веба
+
+def add(a, b):
+    return a + b
+
+a, b = 5, 3
+result = add(a, b)
+print(f"Сумма: {a} + {b} = {result}")
+
+# Лаконичность и читаемость — философия Python`,
+            description: "🔹 Python — современный лидер образования. Динамическая типизация, огромная экосистема. Показывает высокую абстракцию без потери выразительности."
+        },
+        go: {
+            name: "Go (Golang)",
+            code: `// Go: статическая компиляция, горутины, простота
+package main
+
+import "fmt"
+
+func main() {
+    a := 5
+    b := 3
+    sum := a + b
+    
+    fmt.Printf("Result: %d + %d = %d\\n", a, b, sum)
+}`,
+            description: "🔹 Go от Google — быстрая компиляция, встроенная конкурентность. Используется в облачных платформах (Docker, Kubernetes). Чистый синтаксис."
+        },
+        rust: {
+            name: "Rust (2015)",
+            code: `// Rust: безопасность памяти без GC, borrow checker
+fn main() {
+    let a = 5;
+    let b = 3;
+    let sum = a + b;
+    
+    println!("{} + {} = {}", a, b, sum);
+}
+// Нулевая стоимость абстракций, предотвращает гонки данных`,
+            description: "🔹 Rust — один из самых современных языков системного уровня. Компилятор гарантирует безопасность памяти. Входит в ядро Linux, используется в Firefox."
+        }
+    };
+
+    const selectEl = document.getElementById('languageSelect');
+    const codeBlock = document.getElementById('codeBlock');
+    const descBlock = document.getElementById('descriptionBlock');
+
+    function updateCode(langKey) {
+        const data = codeData[langKey];
+        if (data) {
+            codeBlock.textContent = data.code;
+            descBlock.innerHTML = `<strong>📖 ${data.name}</strong><br>${data.description}`;
+        } else {
+            codeBlock.textContent = "// Пример не найден";
+            descBlock.innerHTML = "⚠️ Информация о языке отсутствует";
+        }
+    }
+
+    // При загрузке страницы показать ассемблер по умолчанию
+    updateCode('machine');
+
+    selectEl.addEventListener('change', (e) => {
+        updateCode(e.target.value);
+    });
+</script>
+</body>
+</html>

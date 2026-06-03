@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Evolution Translator — Эволюция языков программирования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a0c0ff, #60a0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #8b9dc3;
+            font-size: 1.1rem;
+        }
+
+        .author-info {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #6a7aa0;
+        }
+
+        /* Навигация */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: #0f132e;
+            border: 1px solid #4a6fa5;
+            color: #c0d0ff;
+            padding: 0.7rem 1.8rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .nav-btn.active {
+            background: #3b6eff;
+            color: white;
+            border-color: #3b6eff;
+        }
+
+        .nav-btn:hover {
+            background: #2a4fcc;
+            color: white;
+        }
+
+        /* Страницы */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Карточки */
+        .card {
+            background: rgba(20, 25, 50, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #0f132e;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #2a2f4e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #a0c0ff;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        select, textarea {
+            background: #1a1f3a;
+            color: white;
+            border: 1px solid #4a6fa5;
+            border-radius: 1rem;
+            padding: 0.7rem;
+            font-size: 0.9rem;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background: #3b6eff;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5a85ff;
+            transform: scale(1.02);
+        }
+
+        .machine-code-output {
+            background: #01040e;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid #3b6eff;
+            max-height: 250px;
+            overflow: auto;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: #8b9dc3;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        pre {
+            background: #01040e;
+            padding: 1rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #d4d4dc;
+            white-space: pre-wrap;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .timeline-card {
+            background: #0f132e;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            border-left: 3px solid #60a0ff;
+        }
+
+        .survey-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: #1a1f3a;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #60a0ff;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #5a6e8a;
+        }
+
+        .go-back-btn {
+            background: #2a3a6a;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔄 Code Evolution Translator</h1>
+        <p class="subtitle">От машинных кодов до современных языков: один алгоритм — разная эпоха</p>
+        <div class="author-info">
+            📚 Индивидуальный проект | Стрижков Назар Алексеевич, 10 класс «Г» | Научный руководитель: Ашакина Галина Сергеевна | Пенза, 2025
+        </div>
+    </header>
+
+    <!-- Навигация между страницами -->
+    <div class="nav-tabs">
+        <button class="nav-btn active" data-page="main">📖 Главная страница</button>
+        <button class="nav-btn" data-page="translator">🛠️ Опробовать перевод → в машинный код</button>
+    </div>
+
+    <!-- СТРАНИЦА 1: ГЛАВНАЯ (история, опрос, старый транслятор) -->
+    <div id="main-page" class="page active-page">
+        <!-- Исторический транслятор -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">🧬 Исторический транслятор (просмотр эволюции кода)</div>
+            <div class="card-body">
+                <select id="languageSelect">
+                    <option value="machine">🔘 Машинный код / Ассемблер (1940-50)</option>
+                    <option value="fortran">📟 Fortran (1957)</option>
+                    <option value="c">⚙️ C (1972)</option>
+                    <option value="python">🐍 Python (1991)</option>
+                    <option value="go">🚀 Go (2009)</option>
+                    <option value="rust">🦀 Rust (2015)</option>
+                </select>
+                <pre id="codeBlock">Выберите язык...</pre>
+                <div id="descriptionBlock" class="label" style="margin-top: 0.5rem;">📖 Описание появится здесь</div>
+            </div>
+        </div>
+
+        <!-- Теоретическая часть -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">📜 История развития языков программирования</div>
+            <div class="card-body">
+                <div class="timeline-grid">
+                    <div class="timeline-card"><h3>1890 — Перфокарты Холлерита</h3><p>Автоматизация обработки данных.</p></div>
+                    <div class="timeline-card"><h3>1936 — Машина Тьюринга</h3><p>Теоретическая основа вычислений.</p></div>
+                    <div class="timeline-card"><h3>1945 — ENIAC</h3><p>Первая электронная вычислительная машина.</p></div>
+                    <div class="timeline-card"><h3>1954 — Fortran</h3><p>Первый высокоуровневый язык.</p></div>
+                    <div class="timeline-card"><h3>1972 — C</h3><p>Системное программирование.</p></div>
+                    <div class="timeline-card"><h3>1991 — Python</h3><p>Простота и читаемость.</p></div>
+                    <div class="timeline-card"><h3>2009 — Go</h3><p>Конкурентность от Google.</p></div>
+                    <div class="timeline-card"><h3>2015 — Rust</h3><p>Безопасность памяти.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Результаты соцопроса -->
+        <div class="card">
+            <div class="card-header">📊 Результаты социального опроса (30 участников)</div>
+            <div class="card-body">
+                <div class="survey-stats">
+                    <div class="stat-item"><div class="stat-number">🐍 15/30</div><div>Знают Python</div></div>
+                    <div class="stat-item"><div class="stat-number">📜 16/30</div><div>Изучают Python в школе</div></div>
+                    <div class="stat-item"><div class="stat-number">👍 13/30</div><div>Считают Python удобным для начинающих</div></div>
+                    <div class="stat-item"><div class="stat-number">💼 16/30</div><div>Выбирают язык по востребованности</div></div>
+                    <div class="stat-item"><div class="stat-number">🆕 20/30</div><div>Слышали о Rust, Go, Kotlin</div></div>
+                    <div class="stat-item"><div class="stat-number">📖22/30</div><div>Считают важной востребованность языка</div></div>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.85rem;">📌 Вывод: Python — самый узнаваемый язык. Современные языки (Rust, Go) набирают популярность.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- СТРАНИЦА 2: ОПРОБОВАТЬ ПЕРЕВОД (отдельная функция) -->
+    <div id="translator-page" class="page">
+        <div class="card">
+            <div class="card-header">🛠️ Опробовать перевод → в машинный код</div>
+            <div class="card-body">
+                <p style="margin-bottom: 1rem; color: #b8c7ff;">✨ Напишите код на выбранном языке, и он будет «переведён» в псевдо-машинный код (ассемблер).</p>
+                
+                <label class="label">1. Выберите язык, на котором вы пишете код:</label>
+                <select id="userLangSelect">
+                    <option value="python">🐍 Python</option>
+                    <option value="c">⚙️ C</option>
+                    <option value="go">🚀 Go</option>
+                    <option value="rust">🦀 Rust</option>
+                </select>
+
+                <label class="label" style="margin-top: 1rem;">2. Напишите свой код (простое сложение или любое выражение):</label>
+                <textarea id="userCodeInput" placeholder='Пример на Python:
+a = 5
+b = 3
+result = a + b
+print(result)
+
+Пример на C:
+int a = 5;
+int b = 3;
+int sum = a + b;'></textarea>
+
+                <button id="translateBtn">🔄 Перевести в машинный код</button>
+
+                <label class="label" style="margin-top: 1rem;">3. Результат (псевдо-машинный код / ассемблер):</label>
+                <div id="machineCodeOutput" class="machine-code-output">
+                    ⚙️ Нажмите «Перевести», чтобы увидеть машинный код...
+                </div>
+                <div class="label" style="margin-top: 0.5rem; font-size: 0.7rem;">💡 Примечание: это демонстрационная эмуляция. Транслятор показывает, как высокоуровневый код преобразуется в низкоуровневые инструкции.</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Проект по эволюции языков программирования | Веб-приложение с функцией перевода кода в машинный (демо)</p>
+    </footer>
+</div>
+
+<script>
+    // ========== ДАННЫЕ ДЛЯ ИСТОРИЧЕСКОГО ТРАНСЛЯТОРА ==========
+    const codeData = {
+        machine: {
+            name: "Машинный код / Ассемблер (x86)",
+            code: `; Ассемблер x86 - сложение 5 и 3
+.MODEL SMALL
+.DATA
+    a DB 5
+    b DB 3
+    sum DB ?
+.CODE
+MAIN PROC
+    MOV AL, a
+    ADD AL, b
+    MOV sum, AL
+MAIN ENDP
+END MAIN`,
+            description: "🔹 Прямое управление регистрами и памятью. Каждая инструкция → машинный код."
+        },
+        fortran: {
+            name: "Fortran (1957)",
+            code: `PROGRAM SumExample
+    INTEGER :: a, b, result
+    a = 5
+    b = 3
+    result = a + b
+    PRINT *, result
+END PROGRAM`,
+            description: "🔹 Первый высокоуровневый язык для научных расчётов."
+        },
+        c: {
+            name: "C (1972)",
+            code: `#include <stdio.h>
+int main() {
+    int a = 5, b = 3;
+    int sum = a + b;
+    printf("%d", sum);
+    return 0;
+}`,
+            description: "🔹 Мощь ассемблера + читаемость. Стандарт системного ПО."
+        },
+        python: {
+            name: "Python (1991)",
+            code: `a = 5
+b = 3
+result = a + b
+print(result)`,
+            description: "🔹 Простота, динамическая типизация, лидер в AI."
+        },
+        go: {
+            name: "Go (2009)",
+            code: `package main
+import "fmt"
+func main() {
+    a := 5
+    b := 3
+    sum := a + b
+    fmt.Println(sum)
+}`,
+            description: "🔹 Быстрая компиляция, горутины, облачные сервисы."
+        },
+        rust: {
+            name: "Rust (2015)",
+            code: `fn main() {
+    let a = 5;
+    let b = 3;
+    let sum = a + b;
+    println!("{}", sum);
+}`,
+            description: "🔹 Безопасность памяти без GC, borrow checker."
+        }
+    };
+
+    // Левая колонка: переключение языков
+    const selectEl = document.getElementById('languageSelect');
+    const codeBlock = document.getElementById('codeBlock');
+    const descBlock = document.getElementById('descriptionBlock');
+
+    function updateCode(langKey) {
+        const data = codeData[langKey];
+        if (data) {
+            codeBlock.textContent = data.code;
+            descBlock.innerHTML = `<strong>📖 ${data.name}</strong><br>${data.description}`;
+        }
+    }
+    if (selectEl) updateCode('machine');
+    if (selectEl) {
+        selectEl.addEventListener('change', (e) => updateCode(e.target.value));
+    }
+
+    // ========== ФУНКЦИЯ ПЕРЕВОДА В МАШИННЫЙ КОД ==========
+    const translateBtn = document.getElementById('translateBtn');
+    const userLangSelect = document.getElementById('userLangSelect');
+    const userCodeInput = document.getElementById('userCodeInput');
+    const machineCodeOutput = document.getElementById('machineCodeOutput');
+
+    function translateToMachineCode(lang, code) {
+        let machineCode = "";
+        const lowerCode = code.toLowerCase();
+        
+        machineCode += "; === Трансляция в машинный код (эмуляция) ===\n";
+        machineCode += "; Исходный язык: " + lang.toUpperCase() + "\n";
+        machineCode += "; Исходный код:\n; " + code.replace(/\n/g, "\n; ") + "\n\n";
+        
+        const assignRegex = /([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([^;]+)/g;
+        let match;
+        let variables = {};
+        
+        while ((match = assignRegex.exec(code)) !== null) {
+            let varName = match[1];
+            let expr = match[2].trim();
+            if (/^\d+$/.test(expr)) {
+                variables[varName] = parseInt(expr);
+            }
+        }
+        
+        if (Object.keys(variables).length > 0) {
+            machineCode += "; Загрузка констант в регистры:\n";
+            let regIndex = 0;
+            const regs = ['AX', 'BX', 'CX', 'DX'];
+            for (let [varName, val] of Object.entries(variables)) {
+                if (regIndex < regs.length) {
+                    machineCode += `MOV ${regs[regIndex]}, ${val}   ; ${varName} = ${val}\n`;
+                    regIndex++;
+                }
+            }
+            machineCode += "\n";
+        }
+        
+        const addRegex = /([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\+\s*([a-zA-Z_][a-zA-Z0-9_]*)/;
+        const addMatch = code.match(addRegex);
+        if (addMatch) {
+            const resultVar = addMatch[1];
+            const left = addMatch[2];
+            const right = addMatch[3];
+            machineCode += `; Выполнение операции ${left} + ${right}:\n`;
+            if (variables[left] !== undefined) {
+                machineCode += `MOV AX, ${variables[left]}   ; загружаем ${left}\n`;
+                if (variables[right] !== undefined) {
+                    machineCode += `ADD AX, ${variables[right]}  ; складываем с ${right}\n`;
+                } else {
+                    machineCode += `ADD AX, ${right}  ; складываем\n`;
+                }
+            } else {
+                machineCode += `MOV AX, [${left}]   ; загружаем из памяти\n`;
+                machineCode += `ADD AX, [${right}]  ; сложение\n`;
+            }
+            machineCode += `MOV [${resultVar}], AX   ; сохраняем результат в ${resultVar}\n\n`;
+        } else if (code.includes('+')) {
+            machineCode += `; Обнаружена операция сложения:\n`;
+            machineCode += `MOV AX, [операнд1]\n`;
+            machineCode += `ADD AX, [операнд2]\n`;
+            machineCode += `MOV [результат], AX\n\n`;
+        }
+        
+        machineCode += `MOV AH, 4Ch   ; функция выхода\n`;
+        machineCode += `INT 21h       ; вызов прерывания DOS\n`;
+        machineCode += `; === Конец машинного кода ===\n`;
+        machineCode += `\n💡 Примечание: Это демонстрационная трансляция. Реальный компилятор генерирует бинарный машинный код.`;
+        
+        return machineCode;
+    }
+    
+    if (translateBtn) {
+        translateBtn.addEventListener('click', () => {
+            const selectedLang = userLangSelect.value;
+            const userCode = userCodeInput.value.trim();
+            
+            if (userCode === "") {
+                machineCodeOutput.innerHTML = "⚠️ Пожалуйста, напишите код в поле выше!";
+                return;
+            }
+            
+            const resultMachine = translateToMachineCode(selectedLang, userCode);
+            machineCodeOutput.innerHTML = `<pre style="margin:0; background:transparent; color:#a0f0a0;">${escapeHtml(resultMachine)}</pre>`;
+        });
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ========== ПЕРЕКЛЮЧЕНИЕ МЕЖДУ СТРАНИЦАМИ ==========
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = {
+        main: document.getElementById('main-page'),
+        translator: document.getElementById('translator-page')
+    };
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pageId = btn.getAttribute('data-page');
+            
+            // Убираем активный класс у всех кнопок и страниц
+            navBtns.forEach(b => b.classList.remove('active'));
+            Object.values(pages).forEach(page => {
+                if (page) page.classList.remove('active-page');
+            });
+            
+            // Активируем нужные
+            btn.classList.add('active');
+            if (pageId === 'main') {
+                pages.main.classList.add('active-page');
+            } else if (pageId === 'translator') {
+                pages.translator.classList.add('active-page');
+            }
+        });
+    });
+</script>
+</body>
+</html>
